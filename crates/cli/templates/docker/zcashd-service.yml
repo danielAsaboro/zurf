@@ -1,0 +1,11 @@
+  zcash-node:
+    image: electriccoinco/zcashd:latest
+    container_name: zcashd
+    ports:
+      - "18232:18232"  # RPC port
+    volumes:
+      - zcash-data:/var/lib/zcash
+      - ./zcash.conf:/etc/zcash/zcash.conf
+    command: -conf=/etc/zcash/zcash.conf
+    environment:
+      - ZCASH_CONF_PATH=/etc/zcash/zcash.conf

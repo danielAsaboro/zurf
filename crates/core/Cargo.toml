@@ -1,0 +1,53 @@
+[package]
+name = "zev-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Core library for Zev Toolkit"
+
+[dependencies]
+# Internal
+zev-types = { workspace = true }
+
+# Async
+tokio = { workspace = true }
+futures = { workspace = true }
+
+# Zcash
+zcash_primitives = { workspace = true }
+orchard = { workspace = true }
+sapling-crypto = { workspace = true }
+zcash_address = { workspace = true }
+zebra-chain = { workspace = true }
+zip32 = { workspace = true }
+
+# RPC
+jsonrpc = { workspace = true }
+tonic = { workspace = true }
+reqwest = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+bs58 = { workspace = true }
+
+# Cryptography
+sha2 = "0.10"
+ripemd = { workspace = true }
+secp256k1 = { workspace = true }
+
+# Key Derivation
+bip39 = { workspace = true }
+hdpath = { workspace = true }
+rand = { workspace = true }
+
+# Error handling & logging
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+# Utils
+chrono = { workspace = true }
+uuid = { workspace = true }

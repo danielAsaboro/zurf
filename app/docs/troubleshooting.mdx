@@ -1,0 +1,462 @@
+# Troubleshooting Guide
+
+This guide covers common issues you might encounter while using ZecDev Toolkit and how to resolve them.
+
+## Installation Issues
+
+### Docker Not Found
+
+**Problem:** `zecdev init` fails with "Docker not found" error.
+
+**Solution:**
+1. Install Docker Desktop from [docker.com](https://www.docker.com/products/docker-desktop/)
+2. Start Docker Desktop and wait for it to fully initialize
+3. Verify Docker is running: `docker --version`
+4. Try `zecdev init` again
+
+### Permission Denied on Docker
+
+**Problem:** Docker commands fail with permission errors.
+
+**Solution (Linux):**
+```bash
+# Add your user to the docker group
+sudo usermod -aG docker $USER
+
+# Log out and back in, or run:
+newgrp docker
+```
+
+**Solution (Mac/Windows):**
+- Ensure Docker Desktop is running
+- Grant necessary permissions in system settings
+
+## Network Issues
+
+### Node Won't Start
+
+**Problem:** `zecdev start` hangs or fails.
+
+**Solution:**
+1. Check if ports are already in use:
+   ```bash
+   lsof -i :18232  # RPC port
+   lsof -i :9067   # LightwalletD port
+   ```
+
+2. Stop conflicting services or change ports in `.zecdev/config.toml`
+
+3. Clean up existing containers:
+   ```bash
+   zecdev clean --force
+   docker system prune
+   ```
+
+4. Restart Docker Desktop
+
+5. Try starting again: `zecdev start`
+
+### Network Status Shows "Disconnected"
+
+**Problem:** Monitor dashboard shows node as disconnected.
+
+**Solution:**
+1. Check if node is actually running:
+   ```bash
+   zecdev status
+   docker ps
+   ```
+
+2. Check node logs:
+   ```bash
+   zecdev logs --follow
+   ```
+
+3. Restart the network:
+   ```bash
+   zecdev stop
+   zecdev start
+   ```
+
+### Slow Block Generation
+
+**Problem:** Blocks aren't being mined or are very slow.
+
+**Solution:**
+1. Check your `mining_interval` setting in `.zecdev/config.toml`
+2. For faster testing, set it to 1-2 seconds:
+   ```toml
+   [network]
+   mining_interval = 2
+   ```
+3. Restart the network for changes to take effect
+
+## Transaction Issues
+
+### Transaction Decode Fails
+
+**Problem:** Transaction Inspector shows "Failed to decode" error.
+
+**Solution:**
+1. Verify the transaction hash is correct (64 hex characters)
+2. Check if the node is synced: `zecdev status --verbose`
+3. Try fetching the transaction directly:
+   ```bash
+   zecdev node get-tx <txid>
+   ```
+
+4. If using raw hex, ensure it's complete and valid
+
+### Cannot Create Shielded Transaction
+
+**Problem:** Transaction creation fails with "insufficient funds" or similar.
+
+**Solution:**
+1. Check account balances:
+   ```bash
+   zecdev addr balance <address>
+   ```
+
+2. Ensure accounts are pre-funded:
+   ```bash
+   zecdev init  # Re-run to generate pre-funded accounts
+   ```
+
+3. Mine some blocks to generate coinbase rewards:
+   ```bash
+   zecdev node mine 100
+   ```
+
+## Web UI Issues
+
+### UI Won't Load
+
+**Problem:** Browser shows "Cannot connect" or similar error.
+
+**Solution:**
+1. Ensure the UI server is running:
+   ```bash
+   zecdev ui
+   ```
+
+2. Check the correct port (default: 3000):
+   ```
+   http://localhost:3000
+   ```
+
+3. Try a different port if 3000 is in use:
+   ```bash
+   zecdev ui --port 3001
+   ```
+
+### UI Shows Old Data
+
+**Problem:** Dashboard shows outdated information.
+
+**Solution:**
+1. Hard refresh the page: `Ctrl/Cmd + Shift + R`
+2. Clear browser cache and reload
+3. Check browser console for errors (F12)
+
+### API Errors in Browser Console
+
+**Problem:** Console shows 500 or connection errors.
+
+**Solution:**
+1. Ensure the backend is running
+2. Check that environment variables are set:
+   ```bash
+   # In app/.env.local
+   ZCASH_RPC_URL=http://localhost:18232
+   ```
+
+3. Verify the node is accessible:
+   ```bash
+   curl -X POST http://localhost:18232 \
+     -H "Content-Type: application/json" \
+     -d '{"jsonrpc":"2.0","id":1,"method":"getblockcount","params":[]}'
+   ```
+
+## Configuration Issues
+
+### Config File Not Found
+
+**Problem:** Commands fail with "No configuration found".
+
+**Solution:**
+1. Initialize the project first:
+   ```bash
+   zecdev init
+   ```
+
+2. Ensure you're in the correct directory containing `.zecdev/`
+
+3. If `.zecdev/` was deleted, re-run `zecdev init`
+
+### Changes to Config Not Taking Effect
+
+**Problem:** Modified `config.toml` but changes don't apply.
+
+**Solution:**
+1. Restart the network for most changes:
+   ```bash
+   zecdev stop
+   zecdev start
+   ```
+
+2. For node type changes, clean and reinitialize:
+   ```bash
+   zecdev clean
+   zecdev init --node zebra
+   zecdev start
+   ```
+
+## Performance Issues
+
+### High CPU Usage
+
+**Problem:** Docker containers use excessive CPU.
+
+**Solution:**
+1. Reduce mining frequency in config:
+   ```toml
+   mining_interval = 10  # Slower block production
+   ```
+
+2. Limit Docker resource usage in Docker Desktop settings
+
+3. Stop the network when not actively using it:
+   ```bash
+   zecdev stop
+   ```
+
+### High Memory Usage
+
+**Problem:** System runs out of memory.
+
+**Solution:**
+1. Increase Docker memory limit in Docker Desktop
+2. Close other applications
+3. Use pruned node mode (if available in future versions)
+
+### Slow Transaction Parsing
+
+**Problem:** Transaction Inspector is slow to decode.
+
+**Solution:**
+1. Ensure you have sufficient RAM (8GB minimum)
+2. Try a different browser (Chrome/Edge recommended)
+3. Clear browser cache
+4. Report the issue with transaction details
+
+## Database/Storage Issues
+
+### Disk Space Running Low
+
+**Problem:** Running out of disk space.
+
+**Solution:**
+1. Clean up old data:
+   ```bash
+   zecdev clean
+   ```
+
+2. Remove unused Docker volumes:
+   ```bash
+   docker volume prune
+   ```
+
+3. Remove unused Docker images:
+   ```bash
+   docker image prune -a
+   ```
+
+### Corrupted Chain Data
+
+**Problem:** Node errors about invalid blocks or chain corruption.
+
+**Solution:**
+1. Stop the network:
+   ```bash
+   zecdev stop
+   ```
+
+2. Clean all data:
+   ```bash
+   zecdev clean --force
+   ```
+
+3. Reinitialize:
+   ```bash
+   zecdev init
+   zecdev start
+   ```
+
+## Platform-Specific Issues
+
+### macOS: Apple Silicon (M1/M2/M3)
+
+**Problem:** Docker images won't run or show architecture warnings.
+
+**Solution:**
+1. Ensure Docker Desktop is the latest version
+2. Enable "Use Rosetta for x86/amd64 emulation" in Docker settings
+3. Pull ARM-compatible images if available
+
+### Windows: WSL2 Issues
+
+**Problem:** ZecDev won't work on Windows.
+
+**Solution:**
+1. Install WSL2:
+   ```powershell
+   wsl --install
+   ```
+
+2. Install Ubuntu from Microsoft Store
+
+3. Install Docker Desktop with WSL2 backend enabled
+
+4. Run ZecDev from within WSL2 Ubuntu terminal
+
+### Linux: SELinux Errors
+
+**Problem:** Permission denied errors on Linux with SELinux.
+
+**Solution:**
+```bash
+# Temporarily set SELinux to permissive
+sudo setenforce 0
+
+# Or add proper contexts to Docker volumes
+```
+
+## Getting Help
+
+If you've tried the solutions above and still have issues:
+
+1. **Check Logs:**
+   ```bash
+   zecdev logs
+   ```
+
+2. **Check Docker Logs:**
+   ```bash
+   docker logs zebra  # or zcashd
+   docker logs lightwalletd
+   ```
+
+3. **Gather System Info:**
+   ```bash
+   zecdev status --verbose
+   docker version
+   docker info
+   ```
+
+4. **Report an Issue:**
+   - Visit: https://github.com/your-org/zecdev-toolkit/issues
+   - Include: OS, Docker version, error messages, logs
+   - Describe: What you tried, expected vs actual behavior
+
+5. **Community Support:**
+   - Zcash Community Forum: https://forum.zcashcommunity.com/
+   - Discord: [Link to Discord if available]
+
+## Common Error Messages
+
+### "RPC server unavailable"
+
+**Cause:** Node isn't running or not accessible.
+
+**Fix:** Start the network with `zecdev start` and wait 30-60 seconds for full initialization.
+
+### "Transaction not found"
+
+**Cause:** Transaction doesn't exist or node isn't synced.
+
+**Fix:** Verify the txid is correct and that the node has synced the block containing the transaction.
+
+### "Insufficient funds"
+
+**Cause:** Not enough balance in the address.
+
+**Fix:** Use pre-funded test addresses or mine blocks to generate coinbase rewards.
+
+### "Invalid address format"
+
+**Cause:** Address is malformed or for wrong network.
+
+**Fix:** Ensure you're using addresses for the correct network (testnet/regtest/mainnet).
+
+### "Port already in use"
+
+**Cause:** Another service is using the required port.
+
+**Fix:** Stop the conflicting service or change the port in config.
+
+## Best Practices
+
+To avoid common issues:
+
+1. **Always run `zecdev status` before reporting issues**
+2. **Keep Docker Desktop running while using ZecDev**
+3. **Use `zecdev clean` periodically to free up space**
+4. **Don't manually edit Docker containers or volumes**
+5. **Update ZecDev regularly**: `cargo install --path . --force`
+6. **Check logs first when something fails**
+7. **Use meaningful labels for addresses**
+8. **Back up important test data before running `clean`**
+
+## Advanced Debugging
+
+### Enable Debug Logging
+
+```bash
+# Set environment variable
+export RUST_LOG=debug
+
+# Run command
+zecdev start
+```
+
+### Access Node RPC Directly
+
+```bash
+# Example: Get blockchain info
+curl -X POST http://localhost:18232 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "getblockchaininfo",
+    "params": []
+  }'
+```
+
+### Inspect Docker Containers
+
+```bash
+# Get container details
+docker inspect zebra
+
+# Execute commands inside container
+docker exec -it zebra bash
+
+# Check container resource usage
+docker stats
+```
+
+### Test Network Connectivity
+
+```bash
+# Test RPC
+nc -zv localhost 18232
+
+# Test LightwalletD
+nc -zv localhost 9067
+```
+
+---
+
+**Last Updated:** 2025-11-25
+**Version:** 0.1.0

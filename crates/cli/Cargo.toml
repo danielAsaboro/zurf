@@ -1,0 +1,45 @@
+[package]
+name = "zev-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "CLI for Zev Toolkit"
+
+[[bin]]
+name = "zev"
+path = "src/main.rs"
+
+[dependencies]
+# Internal
+zev-core = { workspace = true }
+zev-types = { workspace = true }
+
+# Zcash
+zebra-chain = { workspace = true }
+
+# CLI & TUI
+clap = { workspace = true }
+dialoguer = { workspace = true }
+indicatif = { workspace = true }
+crossterm = { workspace = true }
+ratatui = { workspace = true }
+
+# Async
+tokio = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+# Logging
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+
+# Utils
+chrono = { workspace = true }
+hex = { workspace = true }

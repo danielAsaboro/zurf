@@ -1,0 +1,11 @@
+  zcash-node:
+    image: electriccoinco/zebrad:latest
+    container_name: zebra
+    ports:
+      - "18232:18232"  # RPC port
+    volumes:
+      - zcash-data:/var/lib/zebra
+      - ./zebra.toml:/etc/zebra/zebra.toml
+    command: start
+    environment:
+      - ZEBRA_CONF_PATH=/etc/zebra/zebra.toml
